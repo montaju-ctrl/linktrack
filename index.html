@@ -669,6 +669,11 @@
       return;
     }
 
+    if (!/^https?:\/\//i.test(destination)) {
+      alert('URL은 https:// 또는 http:// 로 시작해야 합니다.');
+      return;
+    }
+
     const res = await fetch('/links', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
