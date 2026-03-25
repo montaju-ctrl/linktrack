@@ -79,12 +79,15 @@ app.get('/r/:id', (req, res) => {
   saveData(data);
 
   // UTM 파라미터 append
-  const url = new URL(link.destination);
-  if (link.utm_source)   url.searchParams.set('utm_source', link.utm_source);
-  if (link.utm_medium)   url.searchParams.set('utm_medium', link.utm_medium);
-  if (link.utm_campaign) url.searchParams.set('utm_campaign', link.utm_campaign);
-
-  res.redirect(302, url.toString());
+  try {
+    const url = new URL(link.destination);
+    if (link.utm_source)   url.searchParams.set('utm_source', link.utm_source);
+    if (link.utm_medium)   url.searchParams.set('utm_medium', link.utm_medium);
+    if (link.utm_campaign) url.searchParams.set('utm_campaign', link.utm_campaign);
+    res.redirect(302, url.toString());
+  } catch (e) {
+    res.redirect(302, link.destination);
+  }
 });
 
 // 대시보드
