@@ -30,6 +30,10 @@ app.post('/links', (req, res) => {
     return res.status(400).json({ error: '라벨과 목적지 URL을 입력해주세요.' });
   }
 
+  if (!/^https?:\/\//i.test(destination)) {
+    return res.status(400).json({ error: 'URL은 https:// 또는 http://로 시작해야 합니다.' });
+  }
+
   const data = loadData();
   const id = crypto.randomBytes(4).toString('hex');
   const link = {
