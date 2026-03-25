@@ -14,6 +14,7 @@
       --light: #F2F2EE;
       --border: #E0E0DC;
       --red: #FF4444;
+      --campaign-bg: #F8F8F4;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -69,6 +70,11 @@
       display: flex;
       gap: 12px;
       align-items: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .form-row:last-child {
+      margin-bottom: 0;
     }
 
     .form-group {
@@ -101,8 +107,14 @@
       background: white;
     }
 
-    .form-group.label-group { width: 200px; }
+    .form-group input::placeholder {
+      color: #BBBBBB;
+      font-size: 13px;
+    }
+
+    .form-group.label-group { width: 180px; }
     .form-group.url-group { flex: 1; }
+    .form-group.utm-group { flex: 1; }
 
     button.create-btn {
       background: var(--black);
@@ -116,10 +128,19 @@
       cursor: pointer;
       white-space: nowrap;
       transition: opacity 0.2s;
+      align-self: flex-end;
     }
 
     button.create-btn:hover { opacity: 0.8; }
 
+    .ga4-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--gray);
+      line-height: 1.5;
+    }
+
+    /* 캠페인 그룹 */
     .links-header {
       display: flex;
       align-items: center;
@@ -141,28 +162,157 @@
       border-radius: 20px;
     }
 
-    .links-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .link-card {
+    .campaign-group {
       background: white;
       border-radius: 16px;
-      padding: 20px 24px;
       border: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .campaign-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--campaign-bg);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .campaign-header:hover { background: #EFEFEB; }
+
+    .campaign-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .campaign-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .campaign-name.unclassified {
+      color: var(--gray);
+      font-weight: 600;
+    }
+
+    .campaign-total {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--black);
+    }
+
+    .campaign-total-label {
+      font-size: 11px;
+      color: var(--gray);
+      margin-left: 2px;
+    }
+
+    .campaign-toggle {
+      font-size: 12px;
+      color: var(--gray);
+      transition: transform 0.2s;
+    }
+
+    .campaign-toggle.open { transform: rotate(180deg); }
+
+    /* 바 차트 */
+    .campaign-chart {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: none;
+    }
+
+    .campaign-chart.visible { display: block; }
+
+    .chart-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .chart-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .chart-label {
+      font-size: 12px;
+      color: var(--gray);
+      width: 180px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-bar-wrap {
+      flex: 1;
+      background: var(--border);
+      border-radius: 4px;
+      height: 18px;
+      overflow: hidden;
+    }
+
+    .chart-bar {
+      height: 100%;
+      background: var(--black);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .chart-count {
+      font-size: 12px;
+      font-weight: 600;
+      width: 70px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* 링크 카드 */
+    .link-card {
       display: flex;
       align-items: center;
       gap: 20px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
     }
+
+    .link-card:last-child { border-bottom: none; }
 
     .link-info { flex: 1; }
 
     .link-label {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .link-utm-tags {
+      display: flex;
+      gap: 6px;
       margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .utm-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--light);
+      color: var(--gray);
+      border: 1px solid var(--border);
     }
 
     .link-destination {
@@ -177,7 +327,7 @@
     .link-url {
       font-size: 13px;
       color: var(--black);
-      margin-top: 4px;
+      margin-top: 3px;
       font-weight: 500;
     }
 
@@ -190,12 +340,12 @@
 
     .link-clicks {
       text-align: center;
-      min-width: 80px;
+      min-width: 70px;
     }
 
     .clicks-number {
       font-family: 'Big Shoulders Display', sans-serif;
-      font-size: 36px;
+      font-size: 32px;
       font-weight: 900;
       line-height: 1;
       color: var(--black);
@@ -331,6 +481,7 @@
       .form-group.label-group { width: 100%; }
       header { padding: 16px 20px; }
       main { padding: 24px 16px; }
+      .chart-label { width: 120px; }
     }
   </style>
 </head>
@@ -338,7 +489,7 @@
 
 <header>
   <h1>LINKTRACK</h1>
-  <span>클릭 트래커</span>
+  <span>UTM 클릭 트래커</span>
 </header>
 
 <main>
@@ -347,14 +498,29 @@
     <div class="form-row">
       <div class="form-group label-group">
         <label>이름</label>
-        <input type="text" id="input-label" placeholder="예: A기업" />
+        <input type="text" id="input-label" placeholder="예: 카카오채널" />
       </div>
       <div class="form-group url-group">
         <label>목적지 URL</label>
-        <input type="url" id="input-url" placeholder="https://www.artove.co.kr/" />
+        <input type="url" id="input-url" placeholder="https://example.com/" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group utm-group">
+        <label>utm_source</label>
+        <input type="text" id="input-source" placeholder="kakao / instagram / email" />
+      </div>
+      <div class="form-group utm-group">
+        <label>utm_medium</label>
+        <input type="text" id="input-medium" placeholder="cpc / organic / newsletter" />
+      </div>
+      <div class="form-group utm-group">
+        <label>utm_campaign</label>
+        <input type="text" id="input-campaign" placeholder="impactpreneur_14" />
       </div>
       <button class="create-btn" onclick="createLink()">만들기</button>
     </div>
+    <p class="ga4-hint">이 링크를 통한 클릭은 목적지 사이트의 GA4 → 획득 &gt; 트래픽 획득에서 확인할 수 있습니다.</p>
   </div>
 
   <div class="links-header">
@@ -362,7 +528,7 @@
     <span class="count-badge" id="count-badge">0개</span>
   </div>
 
-  <div class="links-list" id="links-list">
+  <div id="links-list">
     <div class="empty-state">
       <p>아직 링크가 없어요. 위에서 만들어보세요.</p>
     </div>
@@ -392,6 +558,16 @@
     renderLinks(links);
   }
 
+  function groupByCampaign(links) {
+    const groups = {};
+    links.forEach(link => {
+      const key = link.utm_campaign || '';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(link);
+    });
+    return groups;
+  }
+
   function renderLinks(links) {
     const list = document.getElementById('links-list');
     const badge = document.getElementById('count-badge');
@@ -402,28 +578,91 @@
       return;
     }
 
-    list.innerHTML = links.map(link => `
-      <div class="link-card" id="card-${link.id}">
-        <div class="link-info">
-          <div class="link-label">${link.label}</div>
-          <div class="link-destination">${link.destination}</div>
-          <div class="link-url"><a href="${BASE_URL}/r/${link.id}" target="_blank">${BASE_URL}/r/${link.id}</a></div>
-        </div>
-        <div class="link-clicks">
-          <div class="clicks-number">${link.clicks}</div>
-          <div class="clicks-label">클릭</div>
-        </div>
-        <div class="link-actions">
-          <button class="btn-qr" onclick="showQR('${link.id}', '${link.label}')">QR</button>
-          <button class="btn-delete" onclick="deleteLink('${link.id}')">삭제</button>
-        </div>
-      </div>
-    `).join('');
+    const groups = groupByCampaign(links);
+    // 캠페인명 정렬: 비어있는 건 맨 뒤
+    const keys = Object.keys(groups).sort((a, b) => {
+      if (a === '' && b !== '') return 1;
+      if (a !== '' && b === '') return -1;
+      return a.localeCompare(b);
+    });
+
+    list.innerHTML = keys.map(campaign => {
+      const groupLinks = groups[campaign];
+      const totalClicks = groupLinks.reduce((sum, l) => sum + (l.clicks || 0), 0);
+      const isUnclassified = campaign === '';
+      const displayName = isUnclassified ? '(미분류)' : campaign;
+      const groupId = 'group-' + (campaign || 'unclassified');
+
+      const chartRows = groupLinks.map(l => {
+        const pct = totalClicks > 0 ? Math.round((l.clicks / totalClicks) * 100) : 0;
+        const srcMed = [l.utm_source, l.utm_medium].filter(Boolean).join(' / ') || l.label;
+        return `
+          <div class="chart-row">
+            <div class="chart-label" title="${srcMed}">${srcMed}</div>
+            <div class="chart-bar-wrap">
+              <div class="chart-bar" style="width: ${pct}%"></div>
+            </div>
+            <div class="chart-count">${l.clicks} (${pct}%)</div>
+          </div>`;
+      }).join('');
+
+      const linkCards = groupLinks.map(link => {
+        const utmTags = [
+          link.utm_source ? `<span class="utm-tag">${link.utm_source}</span>` : '',
+          link.utm_medium ? `<span class="utm-tag">${link.utm_medium}</span>` : '',
+        ].filter(Boolean).join('');
+
+        return `
+          <div class="link-card" id="card-${link.id}">
+            <div class="link-info">
+              <div class="link-label">${link.label}</div>
+              ${utmTags ? `<div class="link-utm-tags">${utmTags}</div>` : ''}
+              <div class="link-destination">${link.destination}</div>
+              <div class="link-url"><a href="${BASE_URL}/r/${link.id}" target="_blank">${BASE_URL}/r/${link.id}</a></div>
+            </div>
+            <div class="link-clicks">
+              <div class="clicks-number">${link.clicks}</div>
+              <div class="clicks-label">클릭</div>
+            </div>
+            <div class="link-actions">
+              <button class="btn-qr" onclick="showQR('${link.id}', '${link.label}')">QR</button>
+              <button class="btn-delete" onclick="deleteLink('${link.id}')">삭제</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="campaign-group">
+          <div class="campaign-header" onclick="toggleCampaign('${groupId}')">
+            <div class="campaign-header-left">
+              <span class="campaign-name ${isUnclassified ? 'unclassified' : ''}">${displayName}</span>
+              <span class="campaign-total">${totalClicks}</span>
+              <span class="campaign-total-label">클릭</span>
+            </div>
+            <span class="campaign-toggle" id="toggle-icon-${groupId}">▼</span>
+          </div>
+          <div class="campaign-chart" id="chart-${groupId}">
+            <div class="chart-title">소스 / 매체별 분포</div>
+            ${chartRows}
+          </div>
+          ${linkCards}
+        </div>`;
+    }).join('');
+  }
+
+  function toggleCampaign(groupId) {
+    const chart = document.getElementById('chart-' + groupId);
+    const icon = document.getElementById('toggle-icon-' + groupId);
+    chart.classList.toggle('visible');
+    icon.classList.toggle('open');
   }
 
   async function createLink() {
     const label = document.getElementById('input-label').value.trim();
     const destination = document.getElementById('input-url').value.trim();
+    const utm_source = document.getElementById('input-source').value.trim();
+    const utm_medium = document.getElementById('input-medium').value.trim();
+    const utm_campaign = document.getElementById('input-campaign').value.trim();
 
     if (!label || !destination) {
       alert('이름과 URL을 모두 입력해주세요.');
@@ -433,12 +672,15 @@
     const res = await fetch('/links', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ label, destination })
+      body: JSON.stringify({ label, destination, utm_source, utm_medium, utm_campaign })
     });
 
     if (res.ok) {
       document.getElementById('input-label').value = '';
       document.getElementById('input-url').value = '';
+      document.getElementById('input-source').value = '';
+      document.getElementById('input-medium').value = '';
+      document.getElementById('input-campaign').value = '';
       loadLinks();
     }
   }
@@ -485,7 +727,7 @@
     if (e.target === this) closeModal();
   });
 
-  document.getElementById('input-url').addEventListener('keydown', function(e) {
+  document.getElementById('input-campaign').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') createLink();
   });
 

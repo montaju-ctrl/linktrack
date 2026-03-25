@@ -5,7 +5,7 @@ const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3002;
-const DATA_FILE = path.join(__dirname, 'data.json');
+const DATA_FILE = process.env.DATA_PATH || path.join(__dirname, 'data.json');
 
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -25,7 +25,7 @@ function saveData(data) {
 
 // 링크 생성
 app.post('/links', (req, res) => {
-  const { label, destination } = req.body;
+  const { label, destination, utm_source, utm_medium, utm_campaign } = req.body;
   if (!label || !destination) {
     return res.status(400).json({ error: '라벨과 목적지 URL을 입력해주세요.' });
   }
@@ -36,7 +36,11 @@ app.post('/links', (req, res) => {
     id,
     label,
     destination,
+    utm_source: utm_source || '',
+    utm_medium: utm_medium || '',
+    utm_campaign: utm_campaign || '',
     clicks: 0,
+    events: [],
     createdAt: new Date().toISOString().split('T')[0]
   };
 
@@ -68,9 +72,19 @@ app.get('/r/:id', (req, res) => {
     return res.status(404).send('링크를 찾을 수 없습니다.');
   }
 
+  // 클릭 이벤트 기록
+  if (!link.events) link.events = [];
+  link.events.push({ ts: new Date().toISOString() });
   link.clicks += 1;
   saveData(data);
-  res.redirect(302, link.destination);
+
+  // UTM 파라미터 append
+  const url = new URL(link.destination);
+  if (link.utm_source)   url.searchParams.set('utm_source', link.utm_source);
+  if (link.utm_medium)   url.searchParams.set('utm_medium', link.utm_medium);
+  if (link.utm_campaign) url.searchParams.set('utm_campaign', link.utm_campaign);
+
+  res.redirect(302, url.toString());
 });
 
 // 대시보드
