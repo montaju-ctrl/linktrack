@@ -25,7 +25,7 @@ function saveData(data) {
 
 // 링크 생성
 app.post('/links', (req, res) => {
-  const { label, destination, utm_source, utm_medium, utm_campaign } = req.body;
+  const { label, destination, project, utm_source, utm_medium, utm_campaign } = req.body;
   if (!label || !destination) {
     return res.status(400).json({ error: '라벨과 목적지 URL을 입력해주세요.' });
   }
@@ -40,6 +40,7 @@ app.post('/links', (req, res) => {
     id,
     label,
     destination,
+    project: project || '',
     utm_source: utm_source || '',
     utm_medium: utm_medium || '',
     utm_campaign: utm_campaign || '',

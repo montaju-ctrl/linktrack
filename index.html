@@ -505,6 +505,11 @@
         <input type="url" id="input-url" placeholder="https://example.com/" oninput="validateUrl(this)" />
         <span id="url-error" style="font-size:12px;color:#FF4444;display:none;">https:// 또는 http://로 시작해야 합니다.</span>
       </div>
+      <div class="form-group label-group">
+        <label>프로젝트 (폴더)</label>
+        <input type="text" id="input-project" placeholder="예: 임팩트프러너 14기" list="project-list" />
+        <datalist id="project-list"></datalist>
+      </div>
     </div>
     <div class="form-row">
       <div class="form-group utm-group">
@@ -559,10 +564,10 @@
     renderLinks(links);
   }
 
-  function groupByCampaign(links) {
+  function groupByProject(links) {
     const groups = {};
     links.forEach(link => {
-      const key = link.utm_campaign || '';
+      const key = link.project || '';
       if (!groups[key]) groups[key] = [];
       groups[key].push(link);
     });
@@ -574,13 +579,17 @@
     const badge = document.getElementById('count-badge');
     badge.textContent = `${links.length}개`;
 
+    // 프로젝트 자동완성 업데이트
+    const projects = [...new Set(links.map(l => l.project).filter(Boolean))];
+    document.getElementById('project-list').innerHTML = projects.map(p => `<option value="${p}">`).join('');
+
     if (links.length === 0) {
       list.innerHTML = '<div class="empty-state"><p>아직 링크가 없어요. 위에서 만들어보세요.</p></div>';
       return;
     }
 
-    const groups = groupByCampaign(links);
-    // 캠페인명 정렬: 비어있는 건 맨 뒤
+    const groups = groupByProject(links);
+    // 프로젝트명 정렬: 비어있는 건 맨 뒤
     const keys = Object.keys(groups).sort((a, b) => {
       if (a === '' && b !== '') return 1;
       if (a !== '' && b === '') return -1;
@@ -592,7 +601,7 @@
       const totalClicks = groupLinks.reduce((sum, l) => sum + (l.clicks || 0), 0);
       const isUnclassified = campaign === '';
       const displayName = isUnclassified ? '(미분류)' : campaign;
-      const groupId = 'group-' + (campaign || 'unclassified');
+      const groupId = 'group-' + (campaign || 'unclassified').replace(/\s+/g, '-');
 
       const chartRows = groupLinks.map(l => {
         const pct = totalClicks > 0 ? Math.round((l.clicks / totalClicks) * 100) : 0;
@@ -661,6 +670,7 @@
   async function createLink() {
     const label = document.getElementById('input-label').value.trim();
     const destination = document.getElementById('input-url').value.trim();
+    const project = document.getElementById('input-project').value.trim();
     const utm_source = document.getElementById('input-source').value.trim();
     const utm_medium = document.getElementById('input-medium').value.trim();
     const utm_campaign = document.getElementById('input-campaign').value.trim();
@@ -680,12 +690,13 @@
     const res = await fetch('/links', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ label, destination, utm_source, utm_medium, utm_campaign })
+      body: JSON.stringify({ label, destination, project, utm_source, utm_medium, utm_campaign })
     });
 
     if (res.ok) {
       document.getElementById('input-label').value = '';
       document.getElementById('input-url').value = '';
+      document.getElementById('input-project').value = '';
       document.getElementById('input-source').value = '';
       document.getElementById('input-medium').value = '';
       document.getElementById('input-campaign').value = '';
