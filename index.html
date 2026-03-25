@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>링크 트래커</title>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --black: #111111;
+      --lime: #BBFF00;
+      --gray: #888888;
+      --light: #F2F2EE;
+      --border: #E0E0DC;
+      --red: #FF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--light);
+      color: var(--black);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--black);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-size: 24px;
+      color: var(--lime);
+      letter-spacing: -0.5px;
+    }
+
+    header span {
+      color: var(--gray);
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .create-form {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 32px;
+      border: 1px solid var(--border);
+    }
+
+    .create-form h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--light);
+    }
+
+    .form-group input:focus {
+      border-color: var(--black);
+      background: white;
+    }
+
+    .form-group.label-group { width: 200px; }
+    .form-group.url-group { flex: 1; }
+
+    button.create-btn {
+      background: var(--black);
+      color: var(--lime);
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+
+    button.create-btn:hover { opacity: 0.8; }
+
+    .links-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .links-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .count-badge {
+      background: var(--black);
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px 24px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .link-info { flex: 1; }
+
+    .link-label {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .link-destination {
+      font-size: 13px;
+      color: var(--gray);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 400px;
+    }
+
+    .link-url {
+      font-size: 13px;
+      color: var(--black);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .link-url a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .link-url a:hover { text-decoration: underline; }
+
+    .link-clicks {
+      text-align: center;
+      min-width: 80px;
+    }
+
+    .clicks-number {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--black);
+    }
+
+    .clicks-label {
+      font-size: 11px;
+      color: var(--gray);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .link-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-qr {
+      background: var(--lime);
+      color: var(--black);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-qr:hover { opacity: 0.8; }
+
+    .btn-delete {
+      background: none;
+      color: var(--gray);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 0;
+      color: var(--gray);
+    }
+
+    .empty-state p { font-size: 15px; }
+
+    /* QR 모달 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      text-align: center;
+      max-width: 360px;
+      width: 90%;
+    }
+
+    .modal h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--gray);
+      margin-bottom: 24px;
+    }
+
+    #qr-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    #qr-container canvas, #qr-container img {
+      border-radius: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-download {
+      background: var(--black);
+      color: var(--lime);
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-close {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .form-row { flex-direction: column; }
+      .form-group.label-group { width: 100%; }
+      header { padding: 16px 20px; }
+      main { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>LINKTRACK</h1>
+  <span>클릭 트래커</span>
+</header>
+
+<main>
+  <div class="create-form">
+    <h2>새 링크 만들기</h2>
+    <div class="form-row">
+      <div class="form-group label-group">
+        <label>이름</label>
+        <input type="text" id="input-label" placeholder="예: A기업" />
+      </div>
+      <div class="form-group url-group">
+        <label>목적지 URL</label>
+        <input type="url" id="input-url" placeholder="https://www.artove.co.kr/" />
+      </div>
+      <button class="create-btn" onclick="createLink()">만들기</button>
+    </div>
+  </div>
+
+  <div class="links-header">
+    <h2>링크 목록</h2>
+    <span class="count-badge" id="count-badge">0개</span>
+  </div>
+
+  <div class="links-list" id="links-list">
+    <div class="empty-state">
+      <p>아직 링크가 없어요. 위에서 만들어보세요.</p>
+    </div>
+  </div>
+</main>
+
+<!-- QR 모달 -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-label"></h3>
+    <p id="modal-url"></p>
+    <div id="qr-container"></div>
+    <div class="modal-actions">
+      <button class="btn-download" onclick="downloadQR()">QR 다운로드</button>
+      <button class="btn-close" onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE_URL = window.location.origin;
+  let currentQRLabel = '';
+
+  async function loadLinks() {
+    const res = await fetch('/links');
+    const links = await res.json();
+    renderLinks(links);
+  }
+
+  function renderLinks(links) {
+    const list = document.getElementById('links-list');
+    const badge = document.getElementById('count-badge');
+    badge.textContent = `${links.length}개`;
+
+    if (links.length === 0) {
+      list.innerHTML = '<div class="empty-state"><p>아직 링크가 없어요. 위에서 만들어보세요.</p></div>';
+      return;
+    }
+
+    list.innerHTML = links.map(link => `
+      <div class="link-card" id="card-${link.id}">
+        <div class="link-info">
+          <div class="link-label">${link.label}</div>
+          <div class="link-destination">${link.destination}</div>
+          <div class="link-url"><a href="${BASE_URL}/r/${link.id}" target="_blank">${BASE_URL}/r/${link.id}</a></div>
+        </div>
+        <div class="link-clicks">
+          <div class="clicks-number">${link.clicks}</div>
+          <div class="clicks-label">클릭</div>
+        </div>
+        <div class="link-actions">
+          <button class="btn-qr" onclick="showQR('${link.id}', '${link.label}')">QR</button>
+          <button class="btn-delete" onclick="deleteLink('${link.id}')">삭제</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function createLink() {
+    const label = document.getElementById('input-label').value.trim();
+    const destination = document.getElementById('input-url').value.trim();
+
+    if (!label || !destination) {
+      alert('이름과 URL을 모두 입력해주세요.');
+      return;
+    }
+
+    const res = await fetch('/links', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label, destination })
+    });
+
+    if (res.ok) {
+      document.getElementById('input-label').value = '';
+      document.getElementById('input-url').value = '';
+      loadLinks();
+    }
+  }
+
+  async function deleteLink(id) {
+    if (!confirm('이 링크를 삭제할까요?')) return;
+    await fetch(`/links/${id}`, { method: 'DELETE' });
+    loadLinks();
+  }
+
+  function showQR(id, label) {
+    const url = `${BASE_URL}/r/${id}`;
+    currentQRLabel = label;
+
+    document.getElementById('modal-label').textContent = label;
+    document.getElementById('modal-url').textContent = url;
+    document.getElementById('qr-container').innerHTML = '';
+
+    new QRCode(document.getElementById('qr-container'), {
+      text: url,
+      width: 220,
+      height: 220,
+      colorDark: '#111111',
+      colorLight: '#ffffff',
+    });
+
+    document.getElementById('modal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+
+  function downloadQR() {
+    const canvas = document.querySelector('#qr-container canvas');
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.download = `QR_${currentQRLabel}.png`;
+    link.href = canvas.toDataURL();
+    link.click();
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  document.getElementById('input-url').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') createLink();
+  });
+
+  loadLinks();
+</script>
+</body>
+</html>
